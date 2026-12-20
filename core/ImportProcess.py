@@ -1,7 +1,18 @@
 import json
+import sys
 import bpy
 from .CityObject import ImportCityObject, ExportCityObject
 import time
+
+
+def toggle_console():
+    """Toggle the Blender console only when the platform and context support it."""
+    if sys.platform != "win32" or bpy.app.background:
+        return
+    try:
+        bpy.ops.wm.console_toggle()
+    except (AttributeError, RuntimeError):
+        pass
 
 class ImportProcess:
 
@@ -139,7 +150,7 @@ class ImportProcess:
 
     def execute(self):
         time_start = time.time()
-        bpy.ops.wm.console_toggle()
+        toggle_console()
         print('##########################')
         print('### STARTING IMPORT... ###')
         print('##########################')
