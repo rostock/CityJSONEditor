@@ -132,6 +132,9 @@ class ImportProcess:
         # create the CityObjects with coresponding meshesS
         cityobjects = self.data['CityObjects'] #variable is a dict
         for objID, object in cityobjects.items():
+            if not object.get('geometry'):
+                print('Skipping object without geometry: ' + objID)
+                continue
             print('Creating object: '+ objID)
             cityobj = ImportCityObject(object, self.vertices, objID, self.textureSetting, self.data, self.filepath)
             cityobj.execute()
