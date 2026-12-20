@@ -75,13 +75,17 @@ class ImportCityObject:
         for geom in self.object['geometry']:
             # only create surface semanrics if the object is a solid and NOT a GenericCityObject
             if geom['type'] == 'Solid' and self.object['type']!='GenericCityObject':
-                l = len(geom['semantics']['values'][0])
+                semantics = geom.get('semantics')
+                if not semantics or not semantics.get('surfaces') or not semantics.get('values'):
+                    print("No semantics found for Solid geometry; skipping materials.")
+                    continue
+                l = len(semantics['values'][0])
                 # surfaceIndex --> the index in the "values"-array, which is the index of the surface
                 # surfaceValue --> the value of the surface, wich is a link to an entry in the "surfaces"-array
                 self.printProgressBar(0, l, prefix = 'Materials:', suffix = 'Complete', length = 50)
-                for surfaceIndex, surfaceValue in enumerate(geom['semantics']['values'][0]):
+                for surfaceIndex, surfaceValue in enumerate(semantics['values'][0]):
                     time_mat = time.time()
-                    material = Material(geom['semantics']['surfaces'][surfaceValue]['type'], newObject, self.objectID, self.textureSetting, self.objectType, surfaceIndex, surfaceValue, self.rawObjectData, self.filepath, geom )
+                    material = Material(semantics['surfaces'][surfaceValue]['type'], newObject, self.objectID, self.textureSetting, self.objectType, surfaceIndex, surfaceValue, self.rawObjectData, self.filepath, geom )
                     material.execute()
                     time_needed = time.time() - time_mat
                     # Update Progress Bar
