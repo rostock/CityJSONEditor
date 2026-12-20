@@ -125,10 +125,10 @@ class Material:
 
     def assignMaterials(self, surfaceIndex, surfaceValue):
         # assign:
-        # the object of ID: "objectID"
+        # the current imported object's mesh
         # surface/polygon of index: "surfaceIndex"
         # the objects material of index: "surfaceValue"
-        bpy.data.meshes[self.objectID].polygons[surfaceIndex].material_index = surfaceValue   
+        self.currentObject.data.polygons[surfaceIndex].material_index = surfaceValue
 
     # Methods for use in edit-mode context menu and face-normal based calculation
 
@@ -151,4 +151,3 @@ class Material:
             self.setColor()
         # assign the materials to the individual faces
         self.assignMaterials(self.surfaceIndex, self.surfaceValue)
-        
