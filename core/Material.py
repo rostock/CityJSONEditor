@@ -1,5 +1,6 @@
 import bpy 
 import bmesh
+import os
 from .FeatureTypes import (FeatureTypes)
 import time
 
@@ -81,12 +82,14 @@ class Material:
         # check if the current surface has a texture assigned
         if textureIndex != None:
             # extraction of the path without the name of the json
-            basepath_without_basename = self.filepath.rsplit("\\",1)[0]
+            basepath_without_basename = os.path.dirname(os.path.abspath(self.filepath))
             # image name and relative path
             image_path_raw = self.appearances['textures'][textureIndex]['image']
-            image_path_with_backslash = image_path_raw.replace("/","\\")
-            # construction of absolute image path 
-            image_path = str(basepath_without_basename)+"\\"+ str(image_path_with_backslash)
+            # construction of absolute image path, normalizing both path separators
+            image_path = os.path.join(
+                basepath_without_basename,
+                *image_path_raw.replace("\\", "/").split("/")
+            )
             #print("image_path: "+ str(image_path))
             # loading of image
             image  = bpy.data.images.load(str(image_path))
@@ -151,4 +154,3 @@ class Material:
             self.setColor()
         # assign the materials to the individual faces
         self.assignMaterials(self.surfaceIndex, self.surfaceValue)
-        
