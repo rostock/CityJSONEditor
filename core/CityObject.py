@@ -130,9 +130,9 @@ class ImportCityObject:
         self.createMesh(self.object, self.vertices, self.objectID)
         newObject = self.createObject(self.mesh)
         print("Mesh has been created!")
-        # select the object to become active object
-        bpy.data.objects[self.objectID].select_set(True)
-        bpy.context.view_layer.objects.active = bpy.data.objects[self.objectID]
+        # select the newly created object to become active object
+        newObject.select_set(True)
+        bpy.context.view_layer.objects.active = newObject
         # create the objects materials and assign them
         self.createMaterials(newObject)
         if self.textureSetting ==True:

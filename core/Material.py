@@ -49,7 +49,7 @@ class Material:
         self.material = material
         """
 
-        object = bpy.context.object
+        object = self.currentObject
         # add a new slot for the material in the current object
         object.data.materials.append(None)
         # get the material slots of the object
@@ -151,4 +151,3 @@ class Material:
             self.setColor()
         # assign the materials to the individual faces
         self.assignMaterials(self.surfaceIndex, self.surfaceValue)
-        
