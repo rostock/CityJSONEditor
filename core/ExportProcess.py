@@ -54,12 +54,14 @@ class ExportProcess:
         self.jsonExport = emptyJSON
     
     def getMetadata(self):
-        self.jsonExport["metadata"].update({"referenceSystem" : str(bpy.context.scene.world['CRS'])})
+        referenceSystem = bpy.context.scene.world.get('CRS')
+        if referenceSystem is not None:
+            self.jsonExport["metadata"].update({"referenceSystem" : str(referenceSystem)})
 
     def getTransform(self):
-        self.jsonExport["transform"]["translate"].append(bpy.context.scene.world['X_Origin'])
-        self.jsonExport["transform"]["translate"].append(bpy.context.scene.world['Y_Origin'])
-        self.jsonExport["transform"]["translate"].append(bpy.context.scene.world['Z_Origin'])
+        world = bpy.context.scene.world
+        for origin in ('X_Origin', 'Y_Origin', 'Z_Origin'):
+            self.jsonExport["transform"]["translate"].append(world.get(origin, 0.0))
 
     def getTextures(self):
         allTextures = bpy.data.textures.data.images
