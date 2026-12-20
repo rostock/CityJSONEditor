@@ -24,8 +24,10 @@ class ImportCityObject:
         self.materials = []
         # type of the given object e.g. "Building" or "Bridge" etc.
         self.objectType = self.object['type']
-        # LOD of the given object
-        self.objectLOD = math.floor(self.object['geometry'][0]['lod'])
+        # LOD of the given object (CityJSON geometry LoDs are strings, while
+        # files exported by older versions of this add-on use numbers)
+        lod = self.object['geometry'][0].get('lod', 0)
+        self.objectLOD = math.floor(float(lod))
         # entire Data of the file
         self.rawObjectData = rawObjectData
         # File to be imported
