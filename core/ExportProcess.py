@@ -90,11 +90,19 @@ class ExportProcess:
         meshes = bpy.data.meshes
        
         for mesh in meshes:
+            if len(mesh.uv_layers) == 0:
+                continue
             uv_layer = mesh.uv_layers[0].data
             for polyIndex, poly  in enumerate(mesh.polygons):
                 semantic = poly.material_index
                 loopTotal = poly.loop_total
-                if len(mesh.materials[semantic].node_tree.nodes) > 2:
+                if semantic >= len(mesh.materials):
+                    continue
+                material = mesh.materials[semantic]
+                node_tree = getattr(material, "node_tree", None)
+                if node_tree is None:
+                    continue
+                if len(node_tree.nodes) > 2:
                     for loop_index in range(poly.loop_start, poly.loop_start + loopTotal):
                         uv = uv_layer[loop_index].uv
                         u = uv[0]
