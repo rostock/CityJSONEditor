@@ -29,33 +29,7 @@ class ImportProcess:
             self.data = json.load(json_file)
 
     def getTransformationParameters(self):
-
-        try: 
-            # check if the transform property exists
-            transformProperty = self.data['transform']
-
-        except:
-            # if it does not exist, create it
-            print('The files does not have the transform property, therefore it will now be created and applied to all vertices!')
-            # calc trsanlate matrix
-            bboxXmin = self.data['metadata']['geographicalExtent'][0]
-            bboxYmin = self.data['metadata']['geographicalExtent'][1]
-            bboxZmin = min([self.data['metadata']['geographicalExtent'][2], self.data['metadata']['geographicalExtent'][5]])
-            translate = [bboxXmin, bboxYmin, bboxZmin]
-            self.worldOrigin = translate 
-            # scale factor is 1 since the values are in meters (with decimals)
-            scale = [1, 1, 1]
-            self.scaleParam = scale
-            
-            # apply transform values to all vertices
-            for vertex in self.data['vertices']:
-                x = vertex[0]-bboxXmin
-                y = vertex[1]-bboxYmin
-                z = vertex[2]-bboxZmin
-                self.unScaledVertices.append([x,y,z])
-
-
-        else:
+        if "transform" in self.data:
             # if it exists, use it
             print('The file has the transform property!')
             # extract coordinates of CityJSON world origin / real world offset parameters
@@ -69,7 +43,34 @@ class ImportProcess:
                 x = vertex[0]
                 y = vertex[1]
                 z = vertex[2]
-                self.unScaledVertices.append([x,y,z])           
+                self.unScaledVertices.append([x,y,z])
+            return
+
+        print('The files does not have the transform property, therefore it will now be created and applied to all vertices!')
+        metadata = self.data.get('metadata') or {}
+        extent = metadata.get('geographicalExtent')
+        vertices = self.data.get('vertices') or []
+        if extent and len(extent) >= 6:
+            bboxXmin = extent[0]
+            bboxYmin = extent[1]
+            bboxZmin = min(extent[2], extent[5])
+        elif vertices:
+            xs, ys, zs = zip(*vertices)
+            bboxXmin = min(xs)
+            bboxYmin = min(ys)
+            bboxZmin = min(zs)
+        else:
+            bboxXmin = bboxYmin = bboxZmin = 0
+        translate = [bboxXmin, bboxYmin, bboxZmin]
+        self.worldOrigin = translate
+        # scale factor is 1 since the values are in meters (with decimals)
+        self.scaleParam = [1, 1, 1]
+        # apply transform values to all vertices
+        for vertex in vertices:
+            x = vertex[0] - bboxXmin
+            y = vertex[1] - bboxYmin
+            z = vertex[2] - bboxZmin
+            self.unScaledVertices.append([x, y, z])           
             
 
     def scaleVertexCoordinates(self):
@@ -122,7 +123,9 @@ class ImportProcess:
             return False
 
     def createWorldProperties(self):
-        bpy.context.scene.world['CRS'] = self.data['metadata']['referenceSystem']
+        referenceSystem = (self.data.get('metadata') or {}).get('referenceSystem')
+        if referenceSystem is not None:
+            bpy.context.scene.world['CRS'] = referenceSystem
         bpy.context.scene.world['X_Origin'] = self.worldOrigin[0]
         bpy.context.scene.world['Y_Origin'] = self.worldOrigin[1]
         bpy.context.scene.world['Z_Origin'] = self.worldOrigin[2]
