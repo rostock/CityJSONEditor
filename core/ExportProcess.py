@@ -62,7 +62,7 @@ class ExportProcess:
         self.jsonExport["transform"]["translate"].append(bpy.context.scene.world['Z_Origin'])
 
     def getTextures(self):
-        allTextures = bpy.data.textures.data.images
+        allTextures = bpy.data.images
         for texture in allTextures:
             imageType = texture.file_format
             if imageType == 'TARGA':
@@ -124,21 +124,15 @@ class ExportProcess:
         self.jsonExport['vertices'] = vertexArray
 
     def exportTextures(self, texture):
-        fileSourceInfos = texture.filepath.split('\\')
-        fileSourceName = fileSourceInfos[ len(fileSourceInfos) - 1 ]
-        folderSource = texture.filepath.replace(fileSourceInfos[ len(fileSourceInfos) - 1 ],"")
-        
-        fileInfosTarget =self.filepath.split('\\')
-        folderTarget =self.filepath.replace(fileInfosTarget[ len(fileInfosTarget) - 1 ],"")
-        
-        src_path = folderSource.replace("//","") + fileSourceName
-        dst_path = folderTarget + r"appearance\\" + fileSourceName
-        
+        fileSourceName = os.path.basename(texture.filepath)
+        src_path = texture.filepath.replace("//", "")
+        folderTarget = os.path.dirname(os.path.abspath(self.filepath))
+
         # create parent path for appearance
         path = os.path.join(folderTarget, 'appearance')
-        if not os.path.exists(path):
-            os.mkdir(path)
-        shutil.copy((r'%s' %src_path), (r'%s' %dst_path))
+        os.makedirs(path, exist_ok=True)
+        dst_path = os.path.join(path, fileSourceName)
+        shutil.copy(src_path, dst_path)
     
     def writeData(self):
         with open(self.filepath, 'w', encoding='utf-8') as f:
