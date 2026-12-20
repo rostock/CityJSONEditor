@@ -284,6 +284,11 @@ class ExportCityObject:
         
     def execute(self):
         self.getVertices()
+        if len(self.vertices) == 0 or len(self.object.data.polygons) == 0:
+            # An empty mesh has no geometry to export. Leave the JSON entry
+            # empty and preserve the current vertex offset for the next object.
+            self.lastVertexIndex -= 1
+            return
         self.getObjectExtend()
         self.getBoundaries()
         if self.objType == 'GenericCityObject':
