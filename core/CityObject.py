@@ -64,8 +64,11 @@ class ImportCityObject:
         # create a custom property of the object to save its type and LOD
         newObj['cityJSONType'] = self.objectType
         newObj['LOD'] = self.objectLOD
-        # get the collection with the title "Collection"
+        # get the collection with the title "Collection", falling back to the
+        # scene collection when the default collection does not exist
         collection = bpy.data.collections.get("Collection")
+        if collection is None:
+            collection = bpy.context.scene.collection
         # add the new object to the collection
         collection.objects.link(newObj)
         return newObj
