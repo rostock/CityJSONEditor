@@ -110,6 +110,9 @@ class ExportProcess:
         blendObjects = bpy.data.objects
         lastVertexIndex = 0
         for object in blendObjects:
+            if object.type != 'MESH':
+                print("Skipping non-mesh object: " + object.name)
+                continue
             print("Create Export-Object: "+object.name)
             cityobj = ExportCityObject(object, lastVertexIndex, self.jsonExport, self.textureSetting, self.textureReferenceList)
             cityobj.execute()
